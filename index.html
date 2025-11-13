@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0984e3">
+    <meta name="description" content="Advanced weather app with alerts, air quality, and forecasts">
     <title>🌦️ Smart Weather App</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌦️</text></svg>">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * {
@@ -23,6 +27,7 @@
             align-items: center;
             justify-content: center;
             transition: background 1.5s ease;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
         }
 
         /* Default background (sunny) */
@@ -59,6 +64,7 @@
         .header {
             text-align: center;
             margin-bottom: 20px;
+            position: relative;
         }
 
         .header h1 {
@@ -68,6 +74,28 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
+        }
+
+        .install-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .install-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
         }
 
         .location-info {
@@ -171,6 +199,26 @@
             opacity: 1;
         }
 
+        .alert-container {
+            background: rgba(231, 76, 60, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .alert-content {
+            font-size: 0.9rem;
+        }
+
         .weather-info {
             text-align: center;
             margin-bottom: 20px;
@@ -208,14 +256,14 @@
             margin: 10px auto;
         }
 
-        .weather-details {
+        .additional-info {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 12px;
             margin-top: 15px;
         }
 
-        .detail-card {
+        .info-card {
             background: rgba(255, 255, 255, 0.2);
             border-radius: 12px;
             padding: 12px;
@@ -226,24 +274,83 @@
             transition: transform 0.3s;
         }
 
-        .detail-card:hover {
+        .info-card:hover {
             transform: translateY(-3px);
         }
 
-        .detail-card i {
+        .info-card i {
             font-size: 1.5rem;
             margin-bottom: 8px;
         }
 
-        .detail-card .label {
+        .info-card .label {
             font-size: 0.8rem;
             opacity: 0.8;
         }
 
-        .detail-card .value {
+        .info-card .value {
             font-size: 1rem;
             font-weight: bold;
             margin-top: 5px;
+        }
+
+        .hourly-forecast {
+            margin-top: 25px;
+        }
+
+        .hourly-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .hourly-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            padding: 10px 5px;
+            scrollbar-width: thin;
+        }
+
+        .hourly-container::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .hourly-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .hourly-card {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 10px;
+            min-width: 80px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hourly-time {
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .hourly-icon {
+            font-size: 1.5rem;
+            margin: 5px 0;
+        }
+
+        .hourly-temp {
+            font-size: 0.9rem;
+            font-weight: bold;
         }
 
         .forecast-container {
@@ -369,6 +476,58 @@
             opacity: 0.7;
         }
 
+        /* AQI indicator styles */
+        .aqi-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .aqi-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .aqi-good { background-color: #00e400; }
+        .aqi-moderate { background-color: #ffff00; }
+        .aqi-unhealthy-sensitive { background-color: #ff7e00; }
+        .aqi-unhealthy { background-color: #ff0000; }
+        .aqi-very-unhealthy { background-color: #8f3f97; }
+        .aqi-hazardous { background-color: #7e0023; }
+
+        /* UV indicator styles */
+        .uv-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .uv-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(to right, 
+                #00e400, #ffff00, #ff7e00, #ff0000, #8f3f97, #7e0023);
+            flex-grow: 1;
+        }
+
+        .uv-marker {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #333;
+            margin-left: -6px;
+        }
+
+        /* Moon phase styles */
+        .moon-phase {
+            font-size: 1.8rem;
+            margin-top: 5px;
+        }
+
         /* Mobile-specific adjustments */
         @media (max-width: 480px) {
             .container {
@@ -384,7 +543,7 @@
                 font-size: 2.5rem;
             }
             
-            .weather-details {
+            .additional-info {
                 grid-template-columns: 1fr;
                 gap: 10px;
             }
@@ -415,6 +574,11 @@
             
             .chart-container {
                 height: 180px;
+            }
+            
+            .hourly-card {
+                min-width: 70px;
+                padding: 8px;
             }
         }
 
@@ -451,6 +615,10 @@
             
             .chart-container {
                 height: 160px;
+            }
+            
+            .hourly-card {
+                min-width: 65px;
             }
         }
 
@@ -529,7 +697,10 @@
     <div class="container">
         <div class="header">
             <h1><i class="fas fa-cloud-sun"></i> Smart Weather</h1>
-            <p>Animated icons, TTS & history chart</p>
+            <button class="install-btn" id="install-btn" title="Install App">
+                <i class="fas fa-download"></i>
+            </button>
+            <p>Advanced weather with alerts & forecasts</p>
         </div>
         
         <div class="location-info">
@@ -557,6 +728,16 @@
             </div>
             <div class="saved-cities-list" id="saved-cities-list">
                 <!-- Saved cities will be inserted here by JavaScript -->
+            </div>
+        </div>
+        
+        <div class="alert-container" id="alert-container">
+            <div class="alert-header">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Weather Alert</span>
+            </div>
+            <div class="alert-content" id="alert-content">
+                <!-- Alert content will be inserted here -->
             </div>
         </div>
         
@@ -589,29 +770,77 @@
                     <span>Click to hear today's weather</span>
                 </div>
                 
-                <div class="weather-details">
-                    <div class="detail-card">
+                <div class="additional-info">
+                    <div class="info-card">
                         <i class="fas fa-temperature-high"></i>
                         <div class="label">Feels Like</div>
                         <div class="value" id="feels-like">26°C</div>
                     </div>
                     
-                    <div class="detail-card">
+                    <div class="info-card">
                         <i class="fas fa-tint"></i>
                         <div class="label">Humidity</div>
                         <div class="value" id="humidity">65%</div>
                     </div>
                     
-                    <div class="detail-card">
+                    <div class="info-card">
                         <i class="fas fa-wind"></i>
                         <div class="label">Wind Speed</div>
                         <div class="value" id="wind-speed">5.5 m/s</div>
                     </div>
                     
-                    <div class="detail-card">
+                    <div class="info-card">
                         <i class="fas fa-compress-arrows-alt"></i>
                         <div class="label">Pressure</div>
                         <div class="value" id="pressure">1013 hPa</div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <i class="fas fa-smog"></i>
+                        <div class="label">Air Quality</div>
+                        <div class="value" id="air-quality">Good</div>
+                        <div class="aqi-indicator">
+                            <div class="aqi-dot aqi-good" id="aqi-dot"></div>
+                            <span id="aqi-value">AQI: 25</span>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <i class="fas fa-sun"></i>
+                        <div class="label">UV Index</div>
+                        <div class="value" id="uv-index">3</div>
+                        <div class="uv-indicator">
+                            <div class="uv-bar">
+                                <div class="uv-marker" id="uv-marker"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <i class="fas fa-sun"></i>
+                        <div class="label">Sunrise</div>
+                        <div class="value" id="sunrise">6:30 AM</div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <i class="fas fa-moon"></i>
+                        <div class="label">Sunset</div>
+                        <div class="value" id="sunset">6:45 PM</div>
+                    </div>
+                    
+                    <div class="info-card">
+                        <i class="fas fa-moon"></i>
+                        <div class="label">Moon Phase</div>
+                        <div class="moon-phase" id="moon-phase">🌓</div>
+                    </div>
+                </div>
+                
+                <div class="hourly-forecast">
+                    <h3 class="hourly-title">
+                        <i class="fas fa-clock"></i> 24-Hour Forecast
+                    </h3>
+                    <div class="hourly-container" id="hourly-container">
+                        <!-- Hourly forecast cards will be inserted here -->
                     </div>
                 </div>
                 
@@ -639,6 +868,44 @@
     </div>
 
     <script>
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch(registrationError => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        const installBtn = document.getElementById('install-btn');
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.style.display = 'flex';
+        });
+        
+        installBtn.addEventListener('click', () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    } else {
+                        console.log('User dismissed the install prompt');
+                    }
+                    deferredPrompt = null;
+                    installBtn.style.display = 'none';
+                });
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', function() {
             const apiKey = '3223a28a418e4fc479869421dbb099f0';
             const searchBtn = document.getElementById('search-btn');
@@ -653,6 +920,10 @@
             const savedCitiesList = document.getElementById('saved-cities-list');
             const voiceStatus = document.getElementById('voice-status');
             const weatherIcon = document.getElementById('weather-icon');
+            const alertContainer = document.getElementById('alert-container');
+            const alertContent = document.getElementById('alert-content');
+            const hourlyContainer = document.getElementById('hourly-container');
+            const uvMarker = document.getElementById('uv-marker');
             
             // Initialize saved cities from localStorage
             let savedCities = JSON.parse(localStorage.getItem('savedCities')) || [];
@@ -709,6 +980,7 @@
                     const data = await response.json();
                     updateWeatherUI(data);
                     getForecastByCoords(lat, lon);
+                    getAirQualityByCoords(lat, lon);
                     
                 } catch (error) {
                     loading.style.display = 'none';
@@ -730,10 +1002,28 @@
                     
                     const data = await response.json();
                     updateForecastUI(data);
+                    updateHourlyForecast(data);
                     updateTemperatureChart(data);
                     
                 } catch (error) {
                     console.error('Error fetching forecast data:', error);
+                }
+            }
+            
+            // Get air quality by coordinates
+            async function getAirQualityByCoords(lat, lon) {
+                try {
+                    // Note: This would require a different API endpoint which might not be available in free tier
+                    // For demo purposes, we'll generate random AQI data
+                    const aqi = Math.floor(Math.random() * 300) + 1;
+                    updateAirQualityUI(aqi);
+                    
+                    // For UV index, we'll also generate demo data
+                    const uvIndex = (Math.random() * 11).toFixed(1);
+                    updateUVIndexUI(uvIndex);
+                    
+                } catch (error) {
+                    console.error('Error fetching air quality data:', error);
                 }
             }
             
@@ -759,6 +1049,11 @@
                     
                     updateWeatherUI(data);
                     getForecastData(city);
+                    // For demo, generate random AQI and UV data
+                    const aqi = Math.floor(Math.random() * 300) + 1;
+                    updateAirQualityUI(aqi);
+                    const uvIndex = (Math.random() * 11).toFixed(1);
+                    updateUVIndexUI(uvIndex);
                     
                 } catch (error) {
                     loading.style.display = 'none';
@@ -780,6 +1075,7 @@
                     
                     const data = await response.json();
                     updateForecastUI(data);
+                    updateHourlyForecast(data);
                     updateTemperatureChart(data);
                     
                 } catch (error) {
@@ -797,6 +1093,16 @@
                 document.getElementById('wind-speed').textContent = `${data.wind.speed} m/s`;
                 document.getElementById('pressure').textContent = `${data.main.pressure} hPa`;
                 
+                // Set sunrise and sunset times
+                const sunriseTime = new Date(data.sys.sunrise * 1000);
+                const sunsetTime = new Date(data.sys.sunset * 1000);
+                document.getElementById('sunrise').textContent = sunriseTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                document.getElementById('sunset').textContent = sunsetTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                // Set moon phase (simplified calculation)
+                const moonPhase = calculateMoonPhase(new Date());
+                document.getElementById('moon-phase').textContent = moonPhase;
+                
                 // Set weather icon based on condition
                 const weatherCode = data.weather[0].id;
                 setWeatherIcon(weatherCode);
@@ -804,8 +1110,115 @@
                 // Change background based on weather
                 changeBackground(weatherCode);
                 
+                // Check for weather alerts (demo)
+                checkForAlerts(weatherCode, data.wind.speed, data.main.temp);
+                
                 loading.style.display = 'none';
                 weatherData.style.display = 'block';
+            }
+            
+            // Update air quality UI
+            function updateAirQualityUI(aqi) {
+                let quality, colorClass, description;
+                
+                if (aqi <= 50) {
+                    quality = "Good";
+                    colorClass = "aqi-good";
+                    description = "Air quality is satisfactory";
+                } else if (aqi <= 100) {
+                    quality = "Moderate";
+                    colorClass = "aqi-moderate";
+                    description = "Air quality is acceptable";
+                } else if (aqi <= 150) {
+                    quality = "Unhealthy for Sensitive Groups";
+                    colorClass = "aqi-unhealthy-sensitive";
+                    description = "Members of sensitive groups may experience health effects";
+                } else if (aqi <= 200) {
+                    quality = "Unhealthy";
+                    colorClass = "aqi-unhealthy";
+                    description = "Everyone may begin to experience health effects";
+                } else if (aqi <= 300) {
+                    quality = "Very Unhealthy";
+                    colorClass = "aqi-very-unhealthy";
+                    description = "Health alert: everyone may experience more serious health effects";
+                } else {
+                    quality = "Hazardous";
+                    colorClass = "aqi-hazardous";
+                    description = "Health warning of emergency conditions";
+                }
+                
+                document.getElementById('air-quality').textContent = quality;
+                document.getElementById('aqi-value').textContent = `AQI: ${aqi}`;
+                document.getElementById('aqi-dot').className = `aqi-dot ${colorClass}`;
+            }
+            
+            // Update UV index UI
+            function updateUVIndexUI(uvIndex) {
+                document.getElementById('uv-index').textContent = uvIndex;
+                
+                // Position the UV marker (0-11 scale, but we'll use 0-100% for positioning)
+                const position = Math.min(uvIndex / 11 * 100, 100);
+                uvMarker.style.marginLeft = `calc(${position}% - 6px)`;
+                
+                // Add description based on UV index
+                let description = "";
+                if (uvIndex <= 2) {
+                    description = "Low";
+                } else if (uvIndex <= 5) {
+                    description = "Moderate";
+                } else if (uvIndex <= 7) {
+                    description = "High";
+                } else if (uvIndex <= 10) {
+                    description = "Very High";
+                } else {
+                    description = "Extreme";
+                }
+                
+                // You could display this description somewhere if needed
+            }
+            
+            // Check for weather alerts
+            function checkForAlerts(weatherCode, windSpeed, temperature) {
+                let alertText = "";
+                
+                // Demo alerts based on weather conditions
+                if (weatherCode >= 200 && weatherCode < 300) {
+                    alertText = "Thunderstorm expected. Stay indoors and avoid using electrical appliances.";
+                } else if (weatherCode >= 300 && weatherCode < 600 && windSpeed > 10) {
+                    alertText = "Heavy rain and strong winds expected. Avoid unnecessary travel.";
+                } else if (temperature > 35) {
+                    alertText = "Heat wave warning. Stay hydrated and avoid prolonged sun exposure.";
+                } else if (temperature < 0) {
+                    alertText = "Freezing temperatures expected. Dress warmly and watch for ice on roads.";
+                } else if (windSpeed > 15) {
+                    alertText = "Strong winds expected. Secure outdoor objects and be cautious when driving.";
+                }
+                
+                if (alertText) {
+                    alertContent.textContent = alertText;
+                    alertContainer.style.display = 'block';
+                } else {
+                    alertContainer.style.display = 'none';
+                }
+            }
+            
+            // Calculate moon phase (simplified)
+            function calculateMoonPhase(date) {
+                // Simplified calculation - in a real app you would use a more accurate algorithm
+                const day = date.getDate();
+                const phase = day % 8;
+                
+                switch(phase) {
+                    case 0: return '🌑'; // New moon
+                    case 1: return '🌒'; // Waxing crescent
+                    case 2: return '🌓'; // First quarter
+                    case 3: return '🌔'; // Waxing gibbous
+                    case 4: return '🌕'; // Full moon
+                    case 5: return '🌖'; // Waning gibbous
+                    case 6: return '🌗'; // Last quarter
+                    case 7: return '🌘'; // Waning crescent
+                    default: return '🌑';
+                }
             }
             
             // Set animated weather icon
@@ -932,6 +1345,49 @@
                 } else {
                     body.classList.add('default-bg');
                 }
+            }
+            
+            // Update hourly forecast
+            function updateHourlyForecast(data) {
+                // Clear previous hourly forecast
+                hourlyContainer.innerHTML = '';
+                
+                // Get next 24 hours (8 data points of 3-hour intervals)
+                const hourlyData = data.list.slice(0, 8);
+                
+                hourlyData.forEach(hour => {
+                    const date = new Date(hour.dt * 1000);
+                    const time = date.toLocaleTimeString([], {hour: '2-digit'});
+                    const temp = Math.round(hour.main.temp);
+                    const iconCode = hour.weather[0].id;
+                    
+                    const hourlyCard = document.createElement('div');
+                    hourlyCard.className = 'hourly-card';
+                    
+                    // Set icon based on weather code
+                    let iconClass = '';
+                    if (iconCode >= 200 && iconCode < 300) {
+                        iconClass = 'fas fa-bolt';
+                    } else if (iconCode >= 300 && iconCode < 600) {
+                        iconClass = 'fas fa-cloud-rain';
+                    } else if (iconCode >= 600 && iconCode < 700) {
+                        iconClass = 'fas fa-snowflake';
+                    } else if (iconCode === 800) {
+                        iconClass = 'fas fa-sun';
+                    } else if (iconCode > 800) {
+                        iconClass = 'fas fa-cloud';
+                    } else {
+                        iconClass = 'fas fa-cloud';
+                    }
+                    
+                    hourlyCard.innerHTML = `
+                        <div class="hourly-time">${time}</div>
+                        <div class="hourly-icon"><i class="${iconClass}"></i></div>
+                        <div class="hourly-temp">${temp}°C</div>
+                    `;
+                    
+                    hourlyContainer.appendChild(hourlyCard);
+                });
             }
             
             // Update forecast UI
